@@ -18,7 +18,8 @@ def score(row,strategy,threshold=.5):
  raise ValueError('Unknown strategy')
 def select(rows,strategy,budget,*,holdout_ids=(),seed=7,threshold=.5):
  if isinstance(budget,bool) or not isinstance(budget,int) or budget<0:raise ValueError('budget must be a non-negative integer')
- eligible=[r for r in rows if r['id'] not in set(holdout_ids)]
+ held_out = set(holdout_ids)
+ eligible=[r for r in rows if r['id'] not in held_out]
  if strategy=='random':eligible=list(eligible);random.Random(seed).shuffle(eligible);return eligible[:budget]
  return sorted(eligible,key=lambda r:(-score(r,strategy,threshold),str(r['id'])))[:budget]
 class FakeJev:
@@ -48,7 +49,20 @@ def _binary_evaluation_rows(rows,threshold=None):
 
 def fit_threshold(tuning):
  _binary_evaluation_rows(tuning)
- candidates=sorted({r['probability'] for r in tuning});return max(candidates,key=lambda t:sum((r['probability']>=t)==bool(r['label']) for r in tuning))
+ by_probability = {}
+ correct = 0
+ for row in tuning:
+  probability = row['probability']
+  positive = bool(row['label'])
+  correct += positive
+  by_probability[probability] = by_probability.get(probability, 0) + (1 if not positive else -1)
+ candidates = sorted(by_probability)
+ best_threshold, best_correct = candidates[0], correct
+ for threshold, previous in zip(candidates[1:], candidates):
+  correct += by_probability[previous]
+  if correct > best_correct:
+   best_threshold, best_correct = threshold, correct
+ return best_threshold
 def evaluate(rows,threshold=.5):
  _binary_evaluation_rows(rows,threshold)
  classes=sorted({r['label'] for r in rows});correct=sum((r['probability']>=threshold)==bool(r['label']) for r in rows);metrics={}
