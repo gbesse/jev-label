@@ -47,3 +47,12 @@ FR : Refuser les labels textuels manquants et scores non finis avant ajustement 
 EN: Reject textual or missing labels and nonfinite scores before binary tuning and evaluation.
 
 ES: Rechazar etiquetas textuales o ausentes y puntuaciones no finitas antes de ajuste y evaluación binaria.
+
+
+## Mise à jour / Update / Actualización
+
+Le réglage du seuil évalue les candidats par balayage ordonné. La sélection matérialise une fois les identifiants réservés, y compris les itérateurs.
+
+Fit thresholds with a sorted sweep. Materialize holdout IDs once, including single-use iterators.
+
+Ajustar umbrales con un barrido ordenado. Materializar una sola vez los identificadores reservados, incluidos los iteradores.
